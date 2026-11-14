@@ -1736,6 +1736,7 @@ export class SearchItem {
       this.showSearchbar(state, dispatch, view);
     }
     this.update && this.update(state)
+    return true   // Handled, so the key press goes no further
   }
 
   hideSearchbar(state, dispatch, view) {
@@ -1758,7 +1759,7 @@ export class SearchItem {
     let toolbar = getToolbar(view);
     if (!toolbar) return;
     let inputId = prefix + "-searchinput"
-    let input = crel('input', { id: inputId, type: 'search', placeholder: 'Search document...' });
+    let input = crel('input', { id: inputId, type: 'search', placeholder: 'Find in document...' });
     input.addEventListener('keydown', e => {   // Use keydown because 'input' isn't triggered for Enter
       if (e.key === 'Enter') {
         let direction = (e.shiftKey) ? 'backward' : 'forward';
