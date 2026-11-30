@@ -1,6 +1,6 @@
 {
   "name": "markupeditor",
-  "version": "0.9.58",
+  "version": "0.9.59",
   "description": "A web component and API for WYSIWYG HTML editing.",
   "keywords": [
     "wysiwyg",
