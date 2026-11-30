@@ -6,8 +6,9 @@ import { schema } from '../src/schema/index.js'
 import { ImageView } from '../src/nodeview/imageview.js'
 
 const active = vi.hoisted(() => ({ view: null }))
+const stateChanged = vi.hoisted(() => vi.fn())
 
-vi.mock('../src/markup.js', () => ({ selectionChanged: () => {} }))
+vi.mock('../src/markup.js', () => ({ selectionChanged: () => {}, stateChanged }))
 vi.mock('../src/registry.js', async (importOriginal) => ({
     ...await importOriginal(),
     activeView: () => active.view,
@@ -77,6 +78,7 @@ function touch(type, ...points) {
 }
 
 afterEach(() => {
+    stateChanged.mockClear()
     view.destroy()
     host.remove()
 })
@@ -125,6 +127,27 @@ describe('Image resizing', () => {
         expect(size()).toEqual([1700, 850])
     })
 
+    test('reports a change after the size changes', () => {
+        setup()
+        loadedImageElement(1600)
+        selectImage()
+        drag(-100, 0)
+        expect(stateChanged).toHaveBeenCalledExactlyOnceWith(view)
+    })
+
+    test.each([
+        ['clicked without dragging', 0],
+        ['dragged larger while filling the available width', 100]
+    ])('reports no change when the image is %s', (_, dx) => {
+        setup()
+        loadedImageElement(600)
+        selectImage()
+        const doc = view.state.doc
+        drag(dx, 0)
+        expect(stateChanged).not.toHaveBeenCalled()
+        expect(view.state.doc).toBe(doc)
+    })
+
     test.each([
         ['nw', 100, 50],
         ['ne', -100, 50],
@@ -148,5 +171,6 @@ describe('Image resizing', () => {
         touch('touchmove', [2, 400, 100])       // 100 closer
         touch('touchend', [2, 400, 100])
         expect(size()).toEqual([500, 250])
+        expect(stateChanged).toHaveBeenCalledExactlyOnceWith(view)
     })
 })

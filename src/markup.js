@@ -3382,6 +3382,7 @@ export function modifyImageCommand(src, alt) {
                 .setNodeAttribute(imagePos, 'src', src)
                 .setNodeAttribute(imagePos, 'alt', alt)
             view.dispatch(transaction)
+            stateChanged(view)
             return true
         } else {
             return false
