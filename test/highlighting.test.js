@@ -1,7 +1,10 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { describe, test, expect } from 'vitest'
-import { hljs, isRecognizedLanguage, highlightSpans } from '../src/highlighting.js'
+import { describe, test, expect, beforeEach, afterEach } from 'vitest'
+import { DOMParser as PMDOMParser } from 'prosemirror-model'
+import { schema } from '../src/schema/index.js'
+import { registerPlugin, unregisterPlugin } from '../src/registry.js'
+import { hljs, isRecognizedLanguage, presentCodeLanguages, highlightSpans } from '../src/highlighting.js'
 
 function loadFixture(filename) {
     let fullFilename = path.join(process.cwd(), filename)
@@ -45,6 +48,55 @@ describe('highlighting — hljs mechanism', () => {
         expect(isRecognizedLanguage(undefined)).toBe(false)
     })
 
+})
+
+/**
+ * Codeview plugins register under display names ('Mermaid') while code blocks
+ * carry lowercase language names ('mermaid').
+ */
+describe('highlighting — codeview plugin languages', () => {
+    const names = ['Mermaid', 'GeoJSON', 'Metadata']
+
+    beforeEach(() => {
+        names.forEach(name => registerPlugin({ name, type: 'codeview' }))
+        registerPlugin({ name: 'NotCodeview', type: 'exporter' })
+    })
+
+    afterEach(() => {
+        names.forEach(name => unregisterPlugin(name))
+        unregisterPlugin('NotCodeview')
+    })
+
+    test.each([
+        'Mermaid', 'mermaid', 'MERMAID', ' mermaid ',
+        'GeoJSON', 'geojson', 'GEOJSON',
+        'Metadata', 'metadata',
+    ])('registered codeview %j is recognized', (name) => {
+        expect(isRecognizedLanguage(name)).toBe(true)
+    })
+
+    test('unregistered name is not recognized', () => {
+        expect(isRecognizedLanguage('nosuchcodeview')).toBe(false)
+    })
+
+    test('non-codeview plugin name is not recognized', () => {
+        expect(isRecognizedLanguage('notcodeview')).toBe(false)
+    })
+
+    test('null/undefined are not recognized with codeviews registered', () => {
+        expect(isRecognizedLanguage(null)).toBe(false)
+        expect(isRecognizedLanguage(undefined)).toBe(false)
+    })
+
+    test('presentCodeLanguages lists codeview languages in a document', () => {
+        const dom = document.createElement('div')
+        dom.innerHTML = '<pre><code class="language-mermaid">a</code></pre>' +
+            '<pre><code class="language-GeoJSON">b</code></pre>' +
+            '<pre><code class="language-swift">c</code></pre>' +
+            '<pre><code class="language-bogus">d</code></pre>'
+        const doc = PMDOMParser.fromSchema(schema).parse(dom)
+        expect(presentCodeLanguages(doc)).toEqual(['geojson', 'mermaid', 'swift'])
+    })
 })
 
 /**
