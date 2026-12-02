@@ -1269,7 +1269,7 @@ function _toggleFormat(type) {
 };
 
 /**
- * Return whether a link can be added at the selection, which it cannot in a code block.
+ * Return whether a link can be added at the selection of `state`, which it cannot in a code block.
  *
  * @ignore
  * @param {EditorState} state
@@ -1280,7 +1280,7 @@ export function linkApplies(state) {
 }
 
 /**
- * Return whether an image can be inserted at the selection, which it cannot in a code block.
+ * Return whether an image can be inserted at the selection of `state`, which it cannot in a code block.
  *
  * @ignore
  * @param {EditorState} state
@@ -1289,6 +1289,52 @@ export function linkApplies(state) {
 export function imageApplies(state) {
     const {$from, $to} = state.selection
     return $from.parent.canReplaceWith($from.index(), $to.index(), state.schema.nodes.image)
+}
+
+/**
+ * Return whether each command a menu or toolbar can offer applies at the selection of `state`,
+ * keyed by the name of its keymap action.
+ *
+ * Each answer comes from the command the toolbar button runs, called with just the state, so a
+ * menu outside the toolbar that shows these commands enables the same items the toolbar does.
+ * The names are `undo`, `redo`, `bold`, `italic`, `underline`, `code`, `strikethrough`, `subscript`,
+ * `superscript`, `link`, `image`, `hrule`, `bullet`, `number`, `indent`, `outdent`, `p`, `h1` to `h6`,
+ * `pre`, `tableCreate`, `tableEdit`, and `tableHeader`.
+ *
+ * `getSelectionState` reports the names that are false as its `disabled` list.
+ *
+ * @param {EditorState} state   The state to check, such as `view.state`.
+ * @returns {Object<string, boolean>}   Whether each named command applies at the selection.
+ */
+export function commandEnabledStates(state) {
+    const schema = state.schema
+    const enabled = {
+        undo: undoCommand()(state),
+        redo: redoCommand()(state),
+        bold: toggleFormatCommand('B')(state),
+        italic: toggleFormatCommand('I')(state),
+        underline: toggleFormatCommand('U')(state),
+        code: toggleFormatCommand('CODE')(state),
+        strikethrough: toggleFormatCommand('DEL')(state),
+        subscript: toggleFormatCommand('SUB')(state),
+        superscript: toggleFormatCommand('SUP')(state),
+        link: linkApplies(state),
+        image: imageApplies(state),
+        hrule: insertHRuleCommand()(state),
+        bullet: wrapInListCommand(schema, schema.nodes.bullet_list)(state),
+        number: wrapInListCommand(schema, schema.nodes.ordered_list)(state),
+        indent: indentCommand()(state),
+        outdent: outdentCommand()(state),
+        tableCreate: insertTableCommand(1, 1)(state) || isTableSelected(state),
+        tableEdit: isTableSelected(state),
+        tableHeader: isTableSelected(state) && !tableHasHeader(state),
+    }
+    for (const style of ['P', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'PRE']) {
+        enabled[style.toLowerCase()] = setStyleCommand(style)(state)
+    }
+    // A command answers with whatever it returns, which is not always a boolean.
+    for (const name in enabled) enabled[name] = !!enabled[name]
+    return enabled
 }
 
 export function toggleFormatCommand(type) {
@@ -2109,6 +2155,9 @@ function _cleanUpSpansDivsWithin(node, type, removed) {
  * find out what the selection is in the document, so we
  * can tell if the selection is in a bolded word or a list or a table, etc.
  *
+ * The `disabled` entry is an array of the names of the commands that do not apply at the
+ * selection, as determined by `commandEnabledStates`. A command that is not listed applies.
+ *
  * @returns {string}      The stringified dictionary of selectionState.
  */
 export function getSelectionState() {
@@ -2188,9 +2237,10 @@ function _getSelectionState() {
     state['sub'] = markTypes.has(schema.marks.sub);
     state['sup'] = markTypes.has(schema.marks.sup);
     state['code'] = markTypes.has(schema.marks.code);
-    // Undo/redo availability
-    state['canundo'] = canUndo();
-    state['canredo'] = canRedo();
+    // The commands that do not apply here, including undo and redo, for menus outside the toolbar.
+    // A command that is not listed applies.
+    const enabled = commandEnabledStates(activeView().state);
+    state['disabled'] = Object.keys(enabled).filter(name => !enabled[name]);
     return state;
 };
 
