@@ -12,7 +12,7 @@ import {toolbar, toolbarView} from "./toolbar"
 import {buildInputRules, codeFenceHintPlugin} from "./inputrules"
 import {setPrefix} from "../domaccess.js"
 import {LinkItem, ImageItem, SearchItem} from "./menuitems.js"
-import {postMessage, searchIsActive, codeBlockAtSelection} from "../markup"
+import {postMessage, searchIsActive, codeBlockAtSelection, linkApplies, imageApplies} from "../markup"
 import {activeConfig, selectedID} from "../registry.js"
 import {highlightSpans, isRecognizedLanguage} from "../highlighting.js"
 
@@ -281,7 +281,7 @@ export function toggleSearch() {
 export function openLinkDialog() {
   let linkItem = new LinkItem(activeConfig())
   let view = toolbarView.editorView
-  linkItem.openDialog(view.state, view.dispatch, view)
+  if (linkApplies(view.state)) linkItem.openDialog(view.state, view.dispatch, view)
 }
 
 /**
@@ -290,7 +290,7 @@ export function openLinkDialog() {
 export function openImageDialog() {
   let imageItem = new ImageItem(activeConfig())
   let view = toolbarView.editorView
-  imageItem.openDialog(view.state, view.dispatch, view)
+  if (imageApplies(view.state)) imageItem.openDialog(view.state, view.dispatch, view)
 }
 
 /**

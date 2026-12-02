@@ -21,6 +21,8 @@ import {
     selectFullLink, 
     getSelectionRect, 
     insertLinkCommand, 
+    linkApplies,
+    imageApplies,
     idForInternalLinkCommand,
     insertInternalLinkCommand,
     deleteLinkCommand,
@@ -596,7 +598,7 @@ export class LinkItem extends DialogItem {
     let icons = config.toolbar.icons
     let help = config.toolbar.help
     let options = {
-      enable: () => { return true }, // Always enabled because it is presented modally
+      enable: (state) => { return linkApplies(state) },
       active: (state) => { return markActive(state, state.schema.marks.link) },
       title: help.link + keyString('link', keymap),
       icon: icons.link
@@ -606,9 +608,9 @@ export class LinkItem extends DialogItem {
     // `markupInsertLink` method, passing the `state`, `dispatch`, and `view` like any 
     // other command. Otherwise, we use the default dialog.
     if ((this.config.behavior.insertLink) && (this.config.delegate?.markupInsertLink)) {
-      this.command = this.config.delegate.markupInsertLink
+      this.command = guarded(linkApplies, this.config.delegate.markupInsertLink)
     } else {
-      this.command = this.openDialog.bind(this);
+      this.command = guarded(linkApplies, this.openDialog.bind(this))
     }
     this.item = cmdItem(this.command, options);
 
@@ -1255,6 +1257,18 @@ export function codeLanguageSubmenu(config, label) {
 }
 
 /**
+ * Return a command that does nothing, and reports so, unless `applies` is true for the state.
+ *
+ * The toolbar disables an item whose command does not apply, but a keymap or a call to the
+ * command by name does not consult that.
+ *
+ * @private
+ */
+function guarded(applies, command) {
+  return (state, dispatch, view) => applies(state) ? command(state, dispatch, view) : false
+}
+
+/**
  * Represents the image MenuItem in the toolbar, which opens the image dialog and maintains its state.
  * Requires commands={getImageAttributes, insertImageCommand, modifyImageCommand, getSelectionRect}
  *
@@ -1267,7 +1281,7 @@ export class ImageItem extends DialogItem {
     let icons = config.toolbar.icons
     let help = config.toolbar.help
     let options = {
-      enable: () => { return true }, // Always enabled because it is presented modally
+      enable: (state) => { return imageApplies(state) },
       active: (state) => { return getImageAttributes(state).src  },
       title: help.image + keyString('image', config.keymap),
       icon: icons.image
@@ -1277,9 +1291,9 @@ export class ImageItem extends DialogItem {
     // `markupInsertImage` method, passing the `state`, `dispatch`, and `view` like any 
     // other command. Otherwise, we use the default dialog.
     if ((config.behavior.insertImage) && (config.delegate?.markupInsertImage)) {
-      this.command = config.delegate.markupInsertImage
+      this.command = guarded(imageApplies, config.delegate.markupInsertImage)
     } else {
-      this.command = this.openDialog.bind(this);
+      this.command = guarded(imageApplies, this.openDialog.bind(this))
     }
 
     this.item = cmdItem(this.command, options);

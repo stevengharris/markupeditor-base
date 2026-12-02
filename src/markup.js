@@ -1268,6 +1268,29 @@ function _toggleFormat(type) {
     return command(view.state, view.dispatch, view)
 };
 
+/**
+ * Return whether a link can be added at the selection, which it cannot in a code block.
+ *
+ * @ignore
+ * @param {EditorState} state
+ * @returns {boolean}
+ */
+export function linkApplies(state) {
+    return toggleMark(state.schema.marks.link)(state)
+}
+
+/**
+ * Return whether an image can be inserted at the selection, which it cannot in a code block.
+ *
+ * @ignore
+ * @param {EditorState} state
+ * @returns {boolean}
+ */
+export function imageApplies(state) {
+    const {$from, $to} = state.selection
+    return $from.parent.canReplaceWith($from.index(), $to.index(), state.schema.nodes.image)
+}
+
 export function toggleFormatCommand(type) {
     let commandAdapter = (viewState, dispatch, view) => {
         let state = view?.state ?? viewState;
@@ -1295,13 +1318,15 @@ export function toggleFormatCommand(type) {
                 toggle = toggleMark(state.schema.marks.sup);
                 break;
         };
-        if (toggle && view) {
+        if (!toggle) return false
+        if (view) {
             toggle(state, view.dispatch);
             stateChanged(view)
             return true
-        } else {
-            return toggle
         }
+        // With no view this is a check of whether the command applies, as the toolbar makes to enable a
+        // button, so say so rather than return the command, which is always truthy.
+        return toggle(state, dispatch)
     }
     return commandAdapter
 }
@@ -2968,6 +2993,7 @@ export function insertLink(url) {
 
 export function insertLinkCommand(url) {
     const commandAdapter = (state, dispatch, view) => {
+        if (!linkApplies(state)) return false;
         const selection = state.selection;
         const linkMark = state.schema.marks.link.create({ href: url });
         const transaction = state.tr;
@@ -3342,6 +3368,7 @@ export function insertImage(src, alt) {
 
 export function insertImageCommand(src, alt) {
     const commandAdapter = (state, dispatch, view) => {
+        if (!imageApplies(view.state)) return false
         const imageNode = view.state.schema.nodes.image.create({src: src, alt: alt})
         const transaction = view.state.tr.replaceSelectionWith(imageNode, true)
         view.dispatch(transaction);
