@@ -100,6 +100,7 @@ let baseNodes = OrderedMap.from({
   // string.
   image: {
     inline: true,
+    draggable: true,
     attrs: {
       src: {},
       alt: {default: null},

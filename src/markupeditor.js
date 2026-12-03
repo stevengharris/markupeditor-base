@@ -83,6 +83,7 @@ import {
     removeDiv,
     reportError,
     resetSelection,
+    setSelectionAtPoint,
     savedDataImage,
     searchFor,
     setHTML,
@@ -242,6 +243,7 @@ export class MarkupEditor {
                 'focus': () => { setTimeout(() => focused(target)) },
                 'blur': () => { setTimeout(() => blurred(target)) },
                 'cut': () => { setTimeout(() => { callbackInput(target) }, 0) },
+                'drop': () => { setTimeout(() => { callbackInput(target) }, 0) },
                 'click': (view, event) => {
                     const altKey = event.altKey
                     // Plain click on a link: LinkView's own listener already decided what
@@ -421,6 +423,7 @@ export const MU = {
     removeDiv,
     reportError,
     resetSelection,
+    setSelectionAtPoint,
     savedDataImage,
     schema,
     searchFor,
