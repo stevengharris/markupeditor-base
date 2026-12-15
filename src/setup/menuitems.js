@@ -22,6 +22,7 @@ import {
     getSelectionRect, 
     insertLinkCommand, 
     linkApplies,
+    linkActive,
     imageApplies,
     idForInternalLinkCommand,
     insertInternalLinkCommand,
@@ -599,7 +600,7 @@ export class LinkItem extends DialogItem {
     let help = config.toolbar.help
     let options = {
       enable: (state) => { return linkApplies(state) },
-      active: (state) => { return markActive(state, state.schema.marks.link) },
+      active: (state) => { return linkActive(state) },
       title: help.link + keyString('link', keymap),
       icon: icons.link
     };

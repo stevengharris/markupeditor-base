@@ -3160,6 +3160,17 @@ function addLinkMark(transaction, state, linkMark) {
 }
 
 /**
+ * Whether the whole selection is within one link, for the link button's active state.
+ *
+ * @ignore
+ * @param {EditorState} state
+ * @returns {boolean}
+ */
+export function linkActive(state) {
+    return linkRangeAt(state) !== null;
+}
+
+/**
  * The extent of the link the selection is in, or null if it is not in one.
  *
  * Every inline node in the selection has to carry the same link, and a collapsed selection has to be inside the
