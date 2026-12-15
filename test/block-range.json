@@ -1,0 +1,12 @@
+{
+    "description": "Selections that have no block range around them.",
+    "tests": [
+        {
+            "description": "A caret after a table that ends the document does not throw",
+            "startHtml": "<p>Ab|ove</p><table><tr><td><p>A</p></td></tr></table>",
+            "endHtml": "<p>Ab|ove</p><table><tr><td><p>A</p></td></tr></table>",
+            "skipUndoRedo": true,
+            "action": "const view = MU.activeView(); const $end = view.state.doc.resolve(view.state.doc.content.size); expect(() => view.someProp('createSelectionBetween', f => f(view, $end, $end))).not.toThrow()"
+        }
+    ]
+}

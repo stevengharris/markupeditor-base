@@ -317,9 +317,10 @@ export class MarkupEditor {
         const divType = view.state.schema.nodes.div;
         const range = $anchor.blockRange($head);
         // Find the divs that the anchor and head reside in.
-        // Both, one, or none can be null.
-        const fromDiv = outermostOfTypeAt(divType, range.$from);
-        const toDiv = outermostOfTypeAt(divType, range.$to);
+        // Both, one, or none can be null. There is no range for a caret between
+        // top-level blocks, such as after a table that ends the document.
+        const fromDiv = range ? outermostOfTypeAt(divType, range.$from) : null;
+        const toDiv = range ? outermostOfTypeAt(divType, range.$to) : null;
         // If selection is all within one div, then default occurs; else return existing selection
         if ((fromDiv || toDiv) && !$anchor.sameParent($head)) {
             if (fromDiv != toDiv) {
