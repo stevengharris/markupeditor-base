@@ -3702,6 +3702,31 @@ export function addRowCommand(direction) {
 }
 
 /**
+ * Return one transaction on `state` that has all the steps `build` applies, with the selection
+ * restored to where it was, mapped through those steps.
+ *
+ * `build` runs against a scratch copy of the state, where it can move the selection and apply
+ * any number of transactions. Combining them keeps the undo history to a single event that
+ * starts and ends with the user's selection, rather than the scratch selections.
+ *
+ * @ignore
+ * @param {EditorState} state   The state to build the transaction on.
+ * @param {function(function(): EditorState, function(Transaction))} build  Receives a function returning the scratch state and a dispatch function to apply a transaction to it.
+ * @returns {Transaction}
+ */
+function _singleTransaction(state, build) {
+    let scratch = state;
+    const tr = state.tr;
+    const apply = (t) => {
+        scratch = scratch.apply(t);
+        t.steps.forEach((step) => tr.step(step));
+    };
+    build(() => scratch, apply);
+    const {anchor, head} = state.selection;
+    return tr.setSelection(TextSelection.create(tr.doc, tr.mapping.map(anchor), tr.mapping.map(head)));
+};
+
+/**
  * Add a column before or after the current selection, whether it's in the header or body.
  * 
  * In MarkupEditor, the header is always colspanned fully, so we need to merge the headers if adding 
@@ -3723,29 +3748,20 @@ export function addColCommand(direction) {
     const commandAdapter = (viewState, dispatch, view) => {
         let state = view?.state ?? viewState;
         if (!isTableSelected(state)) return false;
-        const startSelection = new TextSelection(state.selection.$anchor, state.selection.$head)
         const wasColspannedHeader = _hasColspannedHeader(state);
-        let offset = 0;
-        if (direction === 'BEFORE') {
-            addColumnBefore(state, (tr) => { state = state.apply(tr) });
-            offset = 4  // An empty cell
-        } else {
-            addColumnAfter(state, (tr) => { state = state.apply(tr) });
-        };
-        // Re-merge only a colspanned caption header that this add just split into two cells.
-        // A genuine per-column header must not be merged -- it should just gain one more cell.
-        if (wasColspannedHeader) {
-            _mergeHeaders(state, (tr) => { state = state.apply(tr) });
-        };
-
-        if (dispatch) {
-            const $anchor = state.tr.doc.resolve(startSelection.from + offset);
-            const $head = state.tr.doc.resolve(startSelection.to + offset);
-            const selection = new TextSelection($anchor, $head);
-            const transaction = state.tr.setSelection(selection);
-            state = state.apply(transaction);
-            view.updateState(state);
-        }
+        const tr = _singleTransaction(state, (current, apply) => {
+            if (direction === 'BEFORE') {
+                addColumnBefore(current(), apply);
+            } else {
+                addColumnAfter(current(), apply);
+            };
+            // Re-merge only a colspanned caption header that this add just split into two cells.
+            // A genuine per-column header must not be merged -- it should just gain one more cell.
+            if (wasColspannedHeader) {
+                _mergeHeaders(current(), apply);
+            };
+        });
+        if (dispatch) view.updateState(state.apply(tr));
 
         return true;
     };
@@ -3773,37 +3789,17 @@ export function addHeaderCommand(colspan = true) {
     const commandAdapter = (viewState, dispatch, view) => {
         let state = view?.state ?? viewState;
         if (!isTableSelected(state)) return false;
-        const nodeTypes = state.schema.nodes
-        const startSelection = new TextSelection(state.selection.$anchor, state.selection.$head)
-        _selectInFirstCell(state, (tr) => { state = state.apply(tr) });
-        addRowBefore(state, (tr) => { state = state.apply(tr) });
-        _selectInFirstCell(state, (tr) => { state = state.apply(tr) });
-        toggleHeaderRow(state, (tr) => { state = state.apply(tr) });
-        if (colspan) {
-            _mergeHeaders(state, (tr) => { state = state.apply(tr) });
-        };
-        _propagateColumnAlign(state, (tr) => { state = state.apply(tr) });
-
-        if (dispatch) {
-            // At this point, the state.selection is in the new header row we just added. By definition, 
-            // the header is placed before the original selection, so we can add its size to the 
-            // selection to restore the selection to where it was before.
-            let tableAttributes = _getTableAttributes(state);
-            let headerSize;
-            state.tr.doc.nodesBetween(tableAttributes.from, tableAttributes.to, (node) => {
-                if (!headerSize && (node.type == nodeTypes.table_row)) {
-                    headerSize = node.nodeSize;
-                    return false;
-                }
-                return (node.type == nodeTypes.table);  // We only want to recurse over table
-            })
-            const $anchor = state.tr.doc.resolve(startSelection.from + headerSize);
-            const $head = state.tr.doc.resolve(startSelection.to + headerSize);
-            const selection = new TextSelection($anchor, $head);
-            const transaction = state.tr.setSelection(selection);
-            state = state.apply(transaction);
-            view.updateState(state);
-        }
+        const tr = _singleTransaction(state, (current, apply) => {
+            _selectInFirstCell(current(), apply);
+            addRowBefore(current(), apply);
+            _selectInFirstCell(current(), apply);
+            toggleHeaderRow(current(), apply);
+            if (colspan) {
+                _mergeHeaders(current(), apply);
+            };
+            _propagateColumnAlign(current(), apply);
+        });
+        if (dispatch) view.updateState(state.apply(tr));
 
         return true;
     };
