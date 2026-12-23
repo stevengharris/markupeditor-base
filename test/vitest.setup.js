@@ -1,3 +1,5 @@
+import { afterAll } from 'vitest'
+
 /**
  * Mock `CSSStyleSheet.replaceSync` for JSDOM testing
  */
@@ -31,3 +33,12 @@ if (typeof new CSSStyleSheet().media === 'undefined') {
  * testing and can be no-ops.
  */
 if (typeof document.execCommand === 'undefined') document.execCommand = ()=>{}
+
+/**
+ * Remove the editors from the document when a test file finishes. Disconnecting 
+ * a <markup-editor> destroys its ProseMirror view, so no observer timer can fire 
+ * after the test environment is torn down.
+ */
+afterAll(() => {
+  document.body.innerHTML = ''
+})
