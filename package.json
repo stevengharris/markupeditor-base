@@ -57,7 +57,7 @@
     "modern-jsdoc-template": "^1.0.0",
     "rollup": "^4.31.0",
     "rollup-plugin-import-css": "4.0.1",
-    "vitest": "^3.2.4"
+    "vitest": "^5.1.2"
   },
   "scripts": {
     "build": "rollup -c",
@@ -68,5 +68,8 @@
     "predocs": "sh predocs.sh && jsdoc -c jsdoc.json",
     "analyze": "cem analyze --config custom-elements-manifest.config.js"
   },
-  "customElements": "dist/custom-elements.json"
+  "customElements": "dist/custom-elements.json",
+  "allowScripts": {
+    "rs-module-lexer@2.9.0": true
+  }
 }
