@@ -4124,29 +4124,17 @@ export function setBorderCommand(border) {
         });
         if (!table) return false;
         if (dispatch) {
-            switch (border) {
-                case 'outer':
-                    table.attrs.class = 'bordered-table-outer';
-                    break;
-                case 'header':
-                    table.attrs.class = 'bordered-table-header';
-                    break;
-                case 'cell':
-                    table.attrs.class = 'bordered-table-cell';
-                    break;
-                case 'none':
-                    table.attrs.class = 'bordered-table-none';
-                    break;
-                default:
-                    table.attrs.class = 'bordered-table-cell';
-                    break;
+            const classes = {
+                outer: 'bordered-table-outer',
+                header: 'bordered-table-header',
+                cell: 'bordered-table-cell',
+                none: 'bordered-table-none'
             };
-            // At this point, the state.selection is in the new header row we just added. By definition, 
-            // the header is placed before the original selection, so we can add its size to the 
-            // selection to restore the selection to where it was before.
-             const transaction = view.state.tr
+            // Copy the attrs, because mutating the node's own object leaves history nothing to restore.
+            const attrs = {...table.attrs, class: classes[border] ?? classes.cell};
+            const transaction = view.state.tr
                 .setMeta("bordered-table", {border: border, fromPos: fromPos, toPos: toPos})
-                .setNodeMarkup(fromPos, table.type, table.attrs)
+                .setNodeMarkup(fromPos, table.type, attrs)
             view.dispatch(transaction);
         }
 

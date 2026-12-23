@@ -85,34 +85,26 @@
         },
         {
             "description": "Set cell border",
-            "comment": "//TODO: Undo isn't working, undoHtml should not be set here",
             "startHtml": "<table><tr><td><p>Row| 0, Col 0</p></td><td><p>Row 0, Col 1</p></td></tr><tr><td><p>Row 1, Col 0</p></td><td><p>Row 1, Col 1</p></td></tr></table>",
             "endHtml": "<table class=\"bordered-table-cell\"><tr><td><p>Row| 0, Col 0</p></td><td><p>Row 0, Col 1</p></td></tr><tr><td><p>Row 1, Col 0</p></td><td><p>Row 1, Col 1</p></td></tr></table>",
-            "undoHtml": "<table class=\"bordered-table-cell\"><tr><td><p>Row| 0, Col 0</p></td><td><p>Row 0, Col 1</p></td></tr><tr><td><p>Row 1, Col 0</p></td><td><p>Row 1, Col 1</p></td></tr></table>",
             "action": "MU.borderTable(\"cell\")"
         },
         {
             "description": "Set header border",
-            "comment": "//TODO: Undo isn't working, undoHtml should not be set here",
             "startHtml": "<table><tr><td><p>Row| 0, Col 0</p></td><td><p>Row 0, Col 1</p></td></tr><tr><td><p>Row 1, Col 0</p></td><td><p>Row 1, Col 1</p></td></tr></table>",
             "endHtml": "<table class=\"bordered-table-header\"><tr><td><p>Row| 0, Col 0</p></td><td><p>Row 0, Col 1</p></td></tr><tr><td><p>Row 1, Col 0</p></td><td><p>Row 1, Col 1</p></td></tr></table>",
-            "undoHtml": "<table class=\"bordered-table-header\"><tr><td><p>Row| 0, Col 0</p></td><td><p>Row 0, Col 1</p></td></tr><tr><td><p>Row 1, Col 0</p></td><td><p>Row 1, Col 1</p></td></tr></table>",
             "action": "MU.borderTable(\"header\")"
         },
         {
             "description": "Set outer border",
-            "comment": "//TODO: Undo isn't working, undoHtml should not be set here",
             "startHtml": "<table><tr><td><p>Row| 0, Col 0</p></td><td><p>Row 0, Col 1</p></td></tr><tr><td><p>Row 1, Col 0</p></td><td><p>Row 1, Col 1</p></td></tr></table>",
             "endHtml": "<table class=\"bordered-table-outer\"><tr><td><p>Row| 0, Col 0</p></td><td><p>Row 0, Col 1</p></td></tr><tr><td><p>Row 1, Col 0</p></td><td><p>Row 1, Col 1</p></td></tr></table>",
-            "undoHtml": "<table class=\"bordered-table-outer\"><tr><td><p>Row| 0, Col 0</p></td><td><p>Row 0, Col 1</p></td></tr><tr><td><p>Row 1, Col 0</p></td><td><p>Row 1, Col 1</p></td></tr></table>",
             "action": "MU.borderTable(\"outer\")"
         },
         {
             "description": "Set no border",
-            "comment": "//TODO: Undo isn't working, undoHtml should not be set here",
             "startHtml": "<table><tr><td><p>Row| 0, Col 0</p></td><td><p>Row 0, Col 1</p></td></tr><tr><td><p>Row 1, Col 0</p></td><td><p>Row 1, Col 1</p></td></tr></table>",
             "endHtml": "<table class=\"bordered-table-none\"><tr><td><p>Row| 0, Col 0</p></td><td><p>Row 0, Col 1</p></td></tr><tr><td><p>Row 1, Col 0</p></td><td><p>Row 1, Col 1</p></td></tr></table>",
-            "undoHtml": "<table class=\"bordered-table-none\"><tr><td><p>Row| 0, Col 0</p></td><td><p>Row 0, Col 1</p></td></tr><tr><td><p>Row 1, Col 0</p></td><td><p>Row 1, Col 1</p></td></tr></table>",
             "action": "MU.borderTable(\"none\")"
         },
         {
