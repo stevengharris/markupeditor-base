@@ -1,6 +1,6 @@
 {
   "name": "markupeditor",
-  "version": "0.9.64",
+  "version": "0.9.65",
   "description": "A web component and API for WYSIWYG HTML editing.",
   "keywords": [
     "wysiwyg",
@@ -47,17 +47,18 @@
   },
   "devDependencies": {
     "@custom-elements-manifest/analyzer": "^0.11.0",
-    "@eslint/js": "^9.35.0",
+    "@eslint/js": "^10.0.1",
     "@rollup/plugin-commonjs": "^29.0.3",
-    "@rollup/plugin-json": "6.1.0",
+    "@rollup/plugin-json": "6.2.0",
     "@rollup/plugin-node-resolve": "^16.0.0",
-    "eslint": "^9.35.0",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
     "jsdoc": "^4.0.5",
-    "jsdom": "^27.0.1",
+    "jsdom": "^31.3.0",
     "modern-jsdoc-template": "^1.0.0",
-    "rollup": "^4.31.0",
-    "rollup-plugin-import-css": "4.0.1",
-    "vitest": "^3.2.4"
+    "rollup": "^4.71.1",
+    "rollup-plugin-import-css": "4.2.1",
+    "vitest": "^5.1.2"
   },
   "scripts": {
     "build": "rollup -c",
@@ -68,5 +69,8 @@
     "predocs": "sh predocs.sh && jsdoc -c jsdoc.json",
     "analyze": "cem analyze --config custom-elements-manifest.config.js"
   },
-  "customElements": "dist/custom-elements.json"
+  "customElements": "dist/custom-elements.json",
+  "allowScripts": {
+    "rs-module-lexer@2.9.0": true
+  }
 }

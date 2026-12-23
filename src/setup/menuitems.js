@@ -393,9 +393,8 @@ export class DropdownSubmenu {
         });
     });
     function update(state) {
-      let enabled = true;
       if (options.enable) {
-        enabled = options.enable(state) || false;
+        const enabled = options.enable(state) || false;
         setClass(label, this.prefix + "-disabled", !enabled);
       }
       let inner = items.update(state);
@@ -1674,9 +1673,8 @@ export class TableCreateSubmenu {
     });
     function update(state) {
       resetSize();
-      let enabled = true;
       if (options.enable) {
-        enabled = options.enable(state) || false;
+        const enabled = options.enable(state) || false;
         setClass(label, this.prefix + "-disabled", !enabled);
       }
       let inner = items.update(state);
