@@ -1974,7 +1974,7 @@ export function indentCommand() {
                     let wrappers = findWrapping(range, blockquote, node.attrs)
                     if (wrappers) {
                         willWrap = true
-                        let parentsInSelection = []
+                        let parentsInSelection
                         let allParents = parents($start, null, 1)
                         // If we are wrapping a list, then track parents to skip
                         if (nodeIsList) {
