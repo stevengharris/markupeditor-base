@@ -1,5 +1,5 @@
 <p align="center">
-    <img alt="The MarkupEditor logo" src="https://github.com/user-attachments/assets/c67b6aa0-2576-4a0b-81d0-229ee501b59d" width="96px" height="96px" >
+    <img alt="The MarkupEditor logo" src="https://markupeditor.app/content/images/2026/09/markupeditor-icon-navy-1-2.svg" width="96px" height="96px" >
 </p>
 
 # MarkupEditor
@@ -8,7 +8,7 @@ The MarkupEditor consists of a web component and API for WYSIWYG HTML editing. T
 styled using standard CSS. The MarkupEditor comes with a toolbar and hot key bindings to access its editing functionality. The toolbar 
 visibility and contents, as well as the key bindings, are configurable and extensible.
 
-![Hello, MarkupEditor!](resources/hellomarkupeditor.png)
+<img src="resources/hellomarkupeditor.png" alt="Hello, MarkupEditor!" width="1388" height="774">
 
 The web component makes embedding WYSIWYG editing as simple as:
 
@@ -42,6 +42,7 @@ even non-developers expect when they edit a document, like image resizing and se
 * Customizable icons for toolbar.
 * Paragraph styles corresponding to P, H1-H6, and `CODE`.
 * Identify language for code blocks to show highlighting.
+* Syntax highlighting in code blocks.
 * Bold, italic, underline, strikethrough, subscript, superscript, and code text formatting.
 * Insert and edit links, images (local and https src), and tables.
 * Bulleted and numbered lists.
@@ -165,14 +166,11 @@ or you can check out the [Resources](https://stevengharris.github.io/markupedito
 the [project web site](https://stevengharris.github.io/markupeditor-base/) for links to documentation, demos, and 
 other projects using the MarkupEditor. 
 
+For a production macOS application that uses this project and the [Swift MarkupEditor](https://github.com/stevengharris/MarkupEditor) library, see [https://markupeditor.app](https://markupeditor.app/). That MarkupEditor app is a WYSIWYG editor for Markdown. Its full source along with notarized, packaged releases are available on [GitHub](https://github.com/stevengharris/MarkupEditorApp).
+
 ## Acknowledgements
 
-This project was originally delivered as a single JavaScript file within the [Swift MarkupEditor](https://github.com/stevengharris/MarkupEditor), 
-a project that provides WYSIWYG editing functionality to Swift UIKIt and iOS SwiftUI developers. Eventually, the Swift project moved to using the 
-excellent [ProseMirror](https://prosemirror.net) project for all of the heavy lifting of WYSIWYG editing in its web view backend. With the formalization 
-of this MarkupEditor base project, the Swift project now depends on `markupeditor-base` which in turn depends on ProseMirror. The MarkupEditor base 
-project can then be re-used, within a [desktop editing app](https://github.com/stevengharris/markupeditor-desktop) or 
-[VSCode extension](https://github.com/stevengharris/markupeditor-vs).
+This project was originally delivered as a single JavaScript file within the [Swift MarkupEditor](https://github.com/stevengharris/MarkupEditor), a project that provides WYSIWYG editing functionality to Swift UIKIt and SwiftUI developers. Eventually, the Swift project moved to using the excellent [ProseMirror](https://prosemirror.net) project for all of the heavy lifting of WYSIWYG editing in its web view backend. With the formalization of this MarkupEditor base project, the Swift project now depends on `markupeditor-base` which in turn depends on ProseMirror. 
 
 To quote from the ProseMirror site:
 
