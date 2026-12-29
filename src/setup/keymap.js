@@ -1,5 +1,4 @@
 import { chainCommands } from "prosemirror-commands"
-import { splitListItem } from "prosemirror-schema-list"
 import { goToNextCell } from 'prosemirror-tables'
 import { undoInputRule } from "prosemirror-inputrules"
 import {
@@ -13,6 +12,7 @@ import {
     deleteNewlineBackward,
     deleteNewlineForward,
     handleEnter,
+    listEnterCommand,
     handleShiftEnter,
     setStyleCommand,
     insertTableCommand,
@@ -54,10 +54,10 @@ export function buildKeymap(config, schema) {
     // We need to know when Enter is pressed, so we can identify a change on the Swift side.
     // In ProseMirror, empty paragraphs don't change the doc until they contain something, 
     // so we don't get a notification until something is put in the paragraph. By chaining 
-    // the handleEnter with splitListItem that is bound to Enter here, it always executes, 
-    // but splitListItem will also execute, as will anything else beyond it in the chain 
-    // if splitListItem returns false (i.e., it doesn't really split the list).
-    bind("Enter", chainCommands(handleEnter, codeFenceCommand(schema, config), splitListItem(schema.nodes.list_item)))
+    // the handleEnter with listEnterCommand that is bound to Enter here, it always executes, 
+    // but listEnterCommand will also execute, as will anything else beyond it in the chain 
+    // if listEnterCommand returns false (i.e., it doesn't really split the list).
+    bind("Enter", chainCommands(handleEnter, codeFenceCommand(schema, config), listEnterCommand()))
     // The MarkupEditor handles Shift-Enter as searchBackward when search is active.
     bind("Shift-Enter", handleShiftEnter)
     // The MarkupEditor needs to be notified of state changes on Delete, like Backspace
